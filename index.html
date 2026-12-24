@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Peak's ASCII Player Pro</title>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --panel: #11131a;
+      --panel-2: #161922;
+      --card: #191c26;
+      --card-hover: #222736;
+      --border: #2b3042;
+      --text: #f0f3fa;
+      --muted: #8e96ad;
+      --accent: #00d4ff;
+      --accent-dark: #081018;
+      --accent-bg: #0f2936;
+      --danger: #d22d37;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Overlay Modals (Language & Setup) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 12, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal.lang-modal {
+      max-width: 380px;
+    }
+
+    .modal-top {
+      background: var(--panel-2);
+      height: 36px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1f2433;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .modal-body {
+      padding: 18px 20px 20px;
+    }
+
+    .lang-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      background: var(--card);
+      border: 1px solid #2e354a;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .lang-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    .lang-btn:hover, .lang-btn:active {
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+
+    .lang-badge {
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .flag {
+      width: 32px;
+      height: 20px;
+      border: 1px solid #3a4158;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 440px) {
+      .preset-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .preset-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 8px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .preset-btn:hover {
+      background: var(--card-hover);
+    }
+
+    .preset-btn.active {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--accent);
+      color: var(--accent-dark);
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.92;
+    }
+
+    .note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    /* Player Area */
+    #player-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #ascii-canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      image-rendering: pixelated;
+    }
+
+    #source-video {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: rgba(20, 22, 30, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 12px;
+      color: #d7dceb;
+      z-index: 20;
+      transition: opacity 0.2s;
+      gap: 10px;
+    }
+
+    .top-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: #222634;
+      color: #ebeef5;
+      border: 1px solid #3c435c;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Bottom HUD */
+    .hud {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      min-height: 58px;
+      background: rgba(14, 16, 23, 0.9);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      z-index: 20;
+      transition: opacity 0.2s;
+      flex-wrap: wrap;
+    }
+
+    .hud.hidden-ui, .top-bar.hidden-ui {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hud-btn {
+      background: #2d3244;
+      color: #f0f4fc;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      height: 32px;
+      min-width: 36px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hud-btn:hover {
+      background: #3a4056;
+    }
+
+    .hud-btn.active {
+      background: #183444;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .seek-wrap {
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-text {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #d7dceb;
+      white-space: nowrap;
+    }
+
+    .vol-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 96px;
+    }
+
+    @media (max-width: 560px) {
+      .vol-wrap {
+        display: none;
+      }
+      .hud {
+        gap: 6px;
+        padding: 8px;
+      }
+    }
+
+    /* Popups */
+    .popup {
+      position: absolute;
+      bottom: 66px;
+      right: 12px;
+      background: #12151e;
+      border: 1px solid #414a62;
+      border-radius: 8px;
+      padding: 10px 12px;
+      z-index: 30;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    .popup-font {
+      width: 220px;
+    }
+
+    .popup-preset {
+      width: 170px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .popup-preset-item {
+      background: transparent;
+      color: #e1e6f0;
+      border: none;
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .popup-preset-item:hover, .popup-preset-item.active {
+      background: #223042;
+      color: var(--accent);
+    }
+
+    .popup-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden File Input -->
+  <input type="file" id="file-input" accept="video/*" class="hidden" />
+
+  <!-- Language Selection Modal -->
+  <div id="lang-overlay" class="overlay">
+    <div class="modal lang-modal">
+      <div class="modal-top">
+        <span>LANGUAGE / LINGUA</span>
+      </div>
+      <div class="modal-body">
+        <button class="lang-btn" data-lang="it">
+          <svg class="flag" viewBox="0 0 36 22">
+            <rect width="12" height="22" x="0" fill="#009246"/>
+            <rect width="12" height="22" x="12" fill="#ffffff"/>
+            <rect width="12" height="22" x="24" fill="#ce2b37"/>
+          </svg>
+          <span>Italiano</span>
+          <span class="lang-badge">IT</span>
+        </button>
+        <button class="lang-btn" data-lang="en">
+          <svg class="flag" viewBox="0 0 36 22">
+            <rect width="36" height="22" fill="#012169"/>
+            <line x1="0" y1="0" x2="36" y2="22" stroke="#ffffff" stroke-width="4.5"/>
+            <line x1="0" y1="22" x2="36" y2="0" stroke="#ffffff" stroke-width="4.5"/>
+            <line x1="0" y1="0" x2="36" y2="22" stroke="#c8102e" stroke-width="2.2"/>
+            <line x1="0" y1="22" x2="36" y2="0" stroke="#c8102e" stroke-width="2.2"/>
+            <rect x="14.5" y="0" width="7" height="22" fill="#ffffff"/>
+            <rect x="0" y="7.5" width="36" height="7" fill="#ffffff"/>
+            <rect x="16" y="0" width="4" height="22" fill="#c8102e"/>
+            <rect x="0" y="9" width="36" height="4" fill="#c8102e"/>
+          </svg>
+          <span>English</span>
+          <span class="lang-badge">EN</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup Modal -->
+  <div id="setup-overlay" class="overlay hidden">
+    <div class="modal">
+      <div class="modal-top">
+        <span id="setup-title">ASCII PLAYER PRO • CONFIGURAZIONE</span>
+      </div>
+      <div class="modal-body">
+        <div id="preset-lbl" class="section-label">Preset Visivo</div>
+        <div id="setup-presets" class="preset-grid"></div>
+
+        <div class="card">
+          <div class="card-row">
+            <span id="font-lbl" class="card-label">Dimensione Font (1 = Video Originale)</span>
+            <span id="setup-font-badge" class="badge">7 px</span>
+          </div>
+          <input type="range" id="setup-font-slider" min="1" max="50" value="7" />
+        </div>
+
+        <button id="btn-choose-file" class="primary-btn">
+          <span>📁</span>
+          <span id="local-btn-text">Scegli Video dal Dispositivo</span>
+        </button>
+
+        <div id="setup-note" class="note">
+          Tutto viene elaborato localmente sul tuo dispositivo, senza caricare file online.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player Container -->
+  <div id="player-container">
+    <video id="source-video" playsinline webkit-playsinline loop></video>
+    <canvas id="ascii-canvas"></canvas>
+
+    <!-- Top Bar -->
+    <div id="top-bar" class="top-bar hidden">
+      <div id="top-title" class="top-title">Peak's ASCII Player Pro</div>
+      <div class="top-actions">
+        <button id="btn-open-new" class="icon-btn">📂 <span id="lbl-source">Sorgente</span></button>
+        <button id="btn-fullscreen" class="icon-btn">⛶</button>
+      </div>
+    </div>
+
+    <!-- Bottom HUD -->
+    <div id="hud" class="hud hidden">
+      <button id="btn-play" class="hud-btn" title="Play/Pausa">▶</button>
+
+      <div class="seek-wrap">
+        <input type="range" id="seek-bar" min="0" max="1000" value="0" />
+        <span id="time-display" class="time-text">00:00/00:00</span>
+      </div>
+
+      <div class="vol-wrap">
+        <button id="btn-mute" class="hud-btn" title="Mute">🔊</button>
+        <input type="range" id="vol-bar" min="0" max="1" step="0.01" value="1" />
+      </div>
+
+      <button id="btn-font-popup" class="hud-btn">Aa 7</button>
+      <button id="btn-preset-popup" class="hud-btn">Originale</button>
+    </div>
+
+    <!-- Font Size Popup -->
+    <div id="popup-font" class="popup popup-font hidden">
+      <div id="popup-font-title" class="popup-title">Font: 7 px</div>
+      <input type="range" id="hud-font-slider" min="1" max="50" value="7" />
+    </div>
+
+    <!-- Preset Popup -->
+    <div id="popup-preset" class="popup popup-preset hidden"></div>
+  </div>
+
+  <script>
+    const DEFAULT_FONT_SIZE = 7;
+    const HUD_HIDE_DELAY = 2200;
+    const SEEK_STEP_SEC = 5.0;
+    const VOL_STEP = 0.05;
+
+    const LANGS = {
+      it: {
+        setup_title: "ASCII PLAYER PRO  •  CONFIGURAZIONE",
+        preset_lbl: "Preset Visivo",
+        font_lbl: "Dimensione Font (1 = Video Originale)",
+        orig_badge: "1 (Originale)",
+        orig_popup: "1 px (Video Originale)",
+        local_btn: "Scegli Video dal Dispositivo",
+        source_btn: "Sorgente",
+        note: "Elaborazione 100% locale nel browser. Funziona su Android, iPhone, Tablet e PC.",
+        presets: {
+          "Originale": "Originale",
+          "Matrix": "Matrix",
+          "Boost Neon": "Boost Neon",
+          "Alto Contrasto": "Alto Contrasto",
+          "Bianco e Nero": "Bianco e Nero",
+          "Game Boy": "Game Boy",
+          "Ambra Retro": "Ambra Retro",
+          "Cyberpunk": "Cyberpunk",
+          "Terminale Blu": "Terminale Blu"
+        }
+      },
+      en: {
+        setup_title: "ASCII PLAYER PRO  •  SETUP",
+        preset_lbl: "Visual Preset",
+        font_lbl: "Font Size (1 = Original Video)",
+        orig_badge: "1 (Original)",
+        orig_popup: "1 px (Original Video)",
+        local_btn: "Choose Video from Device",
+        source_btn: "Source",
+        note: "100% local processing in your browser. Works on Android, iPhone, Tablet & PC.",
+        presets: {
+          "Originale": "Original",
+          "Matrix": "Matrix",
+          "Boost Neon": "Neon Boost",
+          "Alto Contrasto": "High Contrast",
+          "Bianco e Nero": "Black & White",
+          "Game Boy": "Game Boy",
+          "Ambra Retro": "Retro Amber",
+          "Cyberpunk": "Cyberpunk",
+          "Terminale Blu": "Blue Terminal"
+        }
+      }
+    };
+
+    const PRESETS = {
+      "Originale": {
+        font: '"Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace',
+        chars: " `.-':_,^=;><+!rc*/z?sLTv)J7(|Fi{C}fI31tlu[neoZ5Yxjya]2ESwqkP6h9d4VpOGbUAKXHm8RD#$Bg0MNWQ%&@·∙░▒▓┼╋╬╫╪■□▪▫▲▼◄►◆◇○●◎◉█",
+        mode: "normal"
+      },
+      "Matrix": {
+        font: 'Consolas, "Lucida Console", "Courier New", monospace',
+        chars: " .,:;i1tfLCG08@ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ012345789Z",
+        mode: "matrix"
+      },
+      "Boost Neon": {
+        font: '"Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace',
+        chars: " .:-=+*#%@░▒▓█◆◇○●◎◉✦★",
+        mode: "neon"
+      },
+      "Alto Contrasto": {
+        font: 'Impact, "Arial Black", Consolas, monospace',
+        chars: "  ..::--==++**##%%@@██",
+        mode: "contrast"
+      },
+      "Bianco e Nero": {
+        font: '"Courier New", Consolas, "DejaVu Sans Mono", monospace',
+        chars: " `.-':_,^=;><+!rc*/z?sLTv)J7(|Fi{C}fI31tlu[neoZ5Yxjya]2ESwqkP6h9d4VpOGbUAKXHm8RD#$Bg0MNWQ%&@█",
+        mode: "bw"
+      },
+      "Game Boy": {
+        font: 'Consolas, "Courier New", "DejaVu Sans Mono", monospace',
+        chars: " .:-=+*#%@░▒▓█",
+        mode: "gameboy"
+      },
+      "Ambra Retro": {
+        font: 'Consolas, "Courier New", "DejaVu Sans Mono", monospace',
+        chars: " `.-':_,^=;><+!rc*/z?sLTv)J7(|Fi{C}fI31tlu[neoZ5Yxjya]2ESwqkP6h9d4VpOGbUAKXHm8RD#$Bg0MNWQ%&@█",
+        mode: "amber"
+      },
+      "Cyberpunk": {
+        font: '"Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace',
+        chars: " .:-=+*#%@░▒▓█◆◇○●◎◉✦★",
+        mode: "cyberpunk"
+      },
+      "Terminale Blu": {
+        font: 'Consolas, "Lucida Console", "Courier New", monospace',
+        chars: " .,:;i1tfLCG08@░▒▓█",
+        mode: "blueprint"
+      }
+    };
+    const PRESET_NAMES = Object.keys(PRESETS);
+
+    // State
+    let lang = "it";
+    let curPreset = "Originale";
+    let curFont = DEFAULT_FONT_SIZE;
+    let videoUrl = null;
+    let videoTitle = "";
+    let popupOpen = null;
+    let scrubbing = false;
+    let lastInteract = performance.now();
+    let rafId = null;
+
+    // Glyph cache
+    const glyphCache = new Map();
+
+    // Offscreen sampling canvas
+    const sampleCanvas = document.createElement("canvas");
+    const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+
+    // DOM elements
+    const langOverlay = document.getElementById("lang-overlay");
+    const setupOverlay = document.getElementById("setup-overlay");
+    const fileInput = document.getElementById("file-input");
+    const video = document.getElementById("source-video");
+    const canvas = document.getElementById("ascii-canvas");
+    const ctx = canvas.getContext("2d");
+    const playerContainer = document.getElementById("player-container");
+
+    const topBar = document.getElementById("top-bar");
+    const topTitle = document.getElementById("top-title");
+    const hud = document.getElementById("hud");
+    const btnPlay = document.getElementById("btn-play");
+    const seekBar = document.getElementById("seek-bar");
+    const timeDisplay = document.getElementById("time-display");
+    const btnMute = document.getElementById("btn-mute");
+    const volBar = document.getElementById("vol-bar");
+    const btnFontPopup = document.getElementById("btn-font-popup");
+    const btnPresetPopup = document.getElementById("btn-preset-popup");
+    const popupFont = document.getElementById("popup-font");
+    const popupFontTitle = document.getElementById("popup-font-title");
+    const hudFontSlider = document.getElementById("hud-font-slider");
+    const popupPreset = document.getElementById("popup-preset");
+
+    const setupTitle = document.getElementById("setup-title");
+    const presetLbl = document.getElementById("preset-lbl");
+    const setupPresets = document.getElementById("setup-presets");
+    const fontLbl = document.getElementById("font-lbl");
+    const setupFontBadge = document.getElementById("setup-font-badge");
+    const setupFontSlider = document.getElementById("setup-font-slider");
+    const localBtnText = document.getElementById("local-btn-text");
+    const setupNote = document.getElementById("setup-note");
+    const lblSource = document.getElementById("lbl-source");
+
+    function formatTime(sec) {
+      sec = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    function applyLang() {
+      const tr = LANGS[lang];
+      setupTitle.textContent = tr.setup_title;
+      presetLbl.textContent = tr.preset_lbl;
+      fontLbl.textContent = tr.font_lbl;
+      localBtnText.textContent = tr.local_btn;
+      lblSource.textContent = tr.source_btn;
+      setupNote.textContent = tr.note;
+      updateFontUI();
+      renderSetupPresets();
+      renderPopupPresets();
+      updatePresetBtnText();
+    }
+
+    function renderSetupPresets() {
+      const tr = LANGS[lang];
+      setupPresets.innerHTML = "";
+      PRESET_NAMES.forEach((name) => {
+        const b = document.createElement("button");
+        b.className = "preset-btn" + (name === curPreset ? " active" : "");
+        b.textContent = tr.presets[name];
+        b.addEventListener("click", () => {
+          curPreset = name;
+          renderSetupPresets();
+          renderPopupPresets();
+          updatePresetBtnText();
+        });
+        setupPresets.appendChild(b);
+      });
+    }
+
+    function renderPopupPresets() {
+      const tr = LANGS[lang];
+      popupPreset.innerHTML = "";
+      PRESET_NAMES.forEach((name) => {
+        const b = document.createElement("button");
+        b.className = "popup-preset-item" + (name === curPreset ? " active" : "");
+        b.textContent = tr.presets[name];
+        b.addEventListener("click", () => {
+          curPreset = name;
+          renderSetupPresets();
+          renderPopupPresets();
+          updatePresetBtnText();
+          setPopup(null);
+        });
+        popupPreset.appendChild(b);
+      });
+    }
+
+    function updatePresetBtnText() {
+      const tr = LANGS[lang];
+      const label = tr.presets[curPreset];
+      btnPresetPopup.textContent = label.length > 12 ? label.slice(0, 11) + "…" : label;
+    }
+
+    function updateFontUI() {
+      const tr = LANGS[lang];
+      setupFontSlider.value = curFont;
+      hudFontSlider.value = curFont;
+      setupFontBadge.textContent = curFont === 1 ? tr.orig_badge : `${curFont} px`;
+      popupFontTitle.textContent = curFont === 1 ? tr.orig_popup : `Font: ${curFont} px`;
+      btnFontPopup.textContent = curFont === 1 ? "ORIG" : `Aa ${curFont}`;
+    }
+
+    function setPopup(which) {
+      popupOpen = which;
+      popupFont.classList.toggle("hidden", which !== "font");
+      popupPreset.classList.toggle("hidden", which !== "preset");
+      btnFontPopup.classList.toggle("active", which === "font");
+      btnPresetPopup.classList.toggle("active", which === "preset");
+      touchUI();
+    }
+
+    function touchUI() {
+      lastInteract = performance.now();
+      topBar.classList.remove("hidden-ui");
+      hud.classList.remove("hidden-ui");
+    }
+
+    // Build sorted glyph brightness table (mirrors Python crea_maschere)
+    function getGlyphData(size, presetName) {
+      const key = `${size}_${presetName}`;
+      if (glyphCache.has(key)) return glyphCache.get(key);
+
+      const cfg = PRESETS[presetName];
+      const fSize = Math.max(4, Math.floor(size));
+      const tmp = document.createElement("canvas");
+      const tctx = tmp.getContext("2d");
+      tctx.font = `bold ${fSize}px ${cfg.font}`;
+      const metrics = tctx.measureText("A");
+      const cw = Math.max(4, Math.ceil(metrics.width));
+      const ch = Math.max(5, Math.ceil(fSize * 1.15));
+
+      tmp.width = cw;
+      tmp.height = ch;
+
+      const list = [];
+      for (const c of cfg.chars) {
+        tctx.fillStyle = "#000";
+        tctx.fillRect(0, 0, cw, ch);
+        tctx.fillStyle = "#fff";
+        tctx.font = `bold ${fSize}px ${cfg.font}`;
+        tctx.textBaseline = "top";
+        tctx.fillText(c, 0, 0);
+        const img = tctx.getImageData(0, 0, cw, ch).data;
+        let sum = 0;
+        for (let i = 0; i < img.length; i += 4) {
+          sum += img[i];
+        }
+        list.push({ char: c, mean: sum / (cw * ch) });
+      }
+
+      list.sort((a, b) => a.mean - b.mean);
+      const data = {
+        chars: list.map((x) => x.char),
+        cw,
+        ch,
+        fontStr: `bold ${fSize}px ${cfg.font}`
+      };
+      glyphCache.set(key, data);
+      return data;
+    }
+
+    function applyPresetFilter(r, g, b, gray, mode) {
+      if (mode === "matrix") {
+        const v = Math.min(255, gray * 1.15);
+        return [v * 0.12, v, v * 0.25];
+      }
+      if (mode === "neon") {
+        const mean = (r + g + b) / 3;
+        const sr = mean + (r - mean) * 1.85;
+        const sg = mean + (g - mean) * 1.85;
+        const sb = mean + (b - mean) * 1.85;
+        return [
+          Math.max(0, Math.min(255, (sr - 128) * 1.25 + 128)),
+          Math.max(0, Math.min(255, (sg - 128) * 1.25 + 128)),
+          Math.max(0, Math.min(255, (sb - 128) * 1.25 + 128))
+        ];
+      }
+      if (mode === "contrast") {
+        return [
+          Math.max(0, Math.min(255, (r - 128) * 1.75 + 128)),
+          Math.max(0, Math.min(255, (g - 128) * 1.75 + 128)),
+          Math.max(0, Math.min(255, (b - 128) * 1.75 + 128))
+        ];
+      }
+      if (mode === "bw") {
+        const v = Math.min(255, gray * 1.05);
+        return [v, v, v];
+      }
+      if (mode === "gameboy") {
+        const v = gray / 255;
+        return [15 + v * 140, 56 + v * 132, 15];
+      }
+      if (mode === "amber") {
+        const v = gray / 255;
+        return [v * 255, v * 176, 0];
+      }
+      if (mode === "cyberpunk") {
+        return [
+          Math.min(255, r * 1.35 + 25),
+          Math.min(255, g * 0.85),
+          Math.min(255, b * 1.45 + 35)
+        ];
+      }
+      if (mode === "blueprint") {
+        const v = gray / 255;
+        return [v * 30, v * 195, Math.min(255, 40 + v * 215)];
+      }
+      return [r, g, b];
+    }
+
+    function renderLoop() {
+      rafId = requestAnimationFrame(renderLoop);
+
+      // Auto-hide HUD
+      if (!video.paused && !scrubbing && !popupOpen && performance.now() - lastInteract > HUD_HIDE_DELAY) {
+        topBar.classList.add("hidden-ui");
+        hud.classList.add("hidden-ui");
+      }
+
+      if (video.readyState < 2 || !video.videoWidth) return;
+
+      const contW = playerContainer.clientWidth || window.innerWidth;
+      const contH = playerContainer.clientHeight || window.innerHeight;
+      const aspect = video.videoWidth / video.videoHeight;
+
+      let drawW, drawH;
+      if (aspect > contW / contH) {
+        drawW = contW;
+        drawH = Math.max(1, Math.floor(contW / aspect));
+      } else {
+        drawH = contH;
+        drawW = Math.max(1, Math.floor(contH * aspect));
+      }
+
+      const mode = PRESETS[curPreset].mode;
+
+      if (curFont === 1) {
+        if (canvas.width !== drawW || canvas.height !== drawH) {
+          canvas.width = drawW;
+          canvas.height = drawH;
+        }
+        ctx.drawImage(video, 0, 0, drawW, drawH);
+        if (mode !== "normal") {
+          const imgData = ctx.getImageData(0, 0, drawW, drawH);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+            const [nr, ng, nb] = applyPresetFilter(r, g, b, gray, mode);
+            d[i] = nr; d[i + 1] = ng; d[i + 2] = nb;
+          }
+          ctx.putImageData(imgData, 0, 0);
+        }
+      } else {
+        const gData = getGlyphData(curFont, curPreset);
+        const cols = Math.max(8, Math.floor(drawW / gData.cw));
+        const rows = Math.max(4, Math.floor(drawH / gData.ch));
+        const outW = cols * gData.cw;
+        const outH = rows * gData.ch;
+
+        if (canvas.width !== outW || canvas.height !== outH) {
+          canvas.width = outW;
+          canvas.height = outH;
+        }
+        if (sampleCanvas.width !== cols || sampleCanvas.height !== rows) {
+          sampleCanvas.width = cols;
+          sampleCanvas.height = rows;
+        }
+
+        sampleCtx.drawImage(video, 0, 0, cols, rows);
+        const pixels = sampleCtx.getImageData(0, 0, cols, rows).data;
+
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, outW, outH);
+        ctx.font = gData.fontStr;
+        ctx.textBaseline = "top";
+
+        const chars = gData.chars;
+        const nChars = chars.length;
+
+        for (let y = 0; y < rows; y++) {
+          const rowOff = y * cols * 4;
+          const py = y * gData.ch;
+          for (let x = 0; x < cols; x++) {
+            const i = rowOff + x * 4;
+            const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+            const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+            const idx = Math.min(nChars - 1, Math.floor((gray * nChars) / 256));
+            const ch = chars[idx];
+            if (ch === " ") continue;
+            const [nr, ng, nb] = applyPresetFilter(r, g, b, gray, mode);
+            ctx.fillStyle = `rgb(${nr | 0},${ng | 0},${nb | 0})`;
+            ctx.fillText(ch, x * gData.cw, py);
+          }
+        }
+      }
+
+      // Update timeline UI
+      if (!scrubbing && video.duration) {
+        seekBar.value = Math.floor((video.currentTime / video.duration) * 1000);
+        timeDisplay.textContent = `${formatTime(video.currentTime)}/${formatTime(video.duration)}`;
+      }
+    }
+
+    function loadVideoFile(file) {
+      if (!file) return;
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      videoUrl = URL.createObjectURL(file);
+      videoTitle = file.name;
+      topTitle.textContent = videoTitle;
+
+      video.src = videoUrl;
+      video.volume = parseFloat(volBar.value);
+      video.play().catch(() => {});
+
+      setupOverlay.classList.add("hidden");
+      topBar.classList.remove("hidden");
+      hud.classList.remove("hidden");
+      btnPlay.textContent = "⏸";
+      touchUI();
+
+      if (!rafId) renderLoop();
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lang = btn.dataset.lang;
+        applyLang();
+        langOverlay.classList.add("hidden");
+        setupOverlay.classList.remove("hidden");
+      });
+    });
+
+    setupFontSlider.addEventListener("input", () => {
+      curFont = parseInt(setupFontSlider.value, 10);
+      updateFontUI();
+    });
+
+    hudFontSlider.addEventListener("input", () => {
+      curFont = parseInt(hudFontSlider.value, 10);
+      updateFontUI();
+      touchUI();
+    });
+
+    document.getElementById("btn-choose-file").addEventListener("click", () => {
+      fileInput.value = "";
+      fileInput.click();
+    });
+
+    document.getElementById("btn-open-new").addEventListener("click", () => {
+      video.pause();
+      btnPlay.textContent = "▶";
+      setPopup(null);
+      setupOverlay.classList.remove("hidden");
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        loadVideoFile(e.target.files[0]);
+      }
+    });
+
+    btnPlay.addEventListener("click", () => {
+      if (video.paused) {
+        video.play().catch(() => {});
+        btnPlay.textContent = "⏸";
+      } else {
+        video.pause();
+        btnPlay.textContent = "▶";
+      }
+      touchUI();
+    });
+
+    seekBar.addEventListener("input", () => {
+      scrubbing = true;
+      if (video.duration) {
+        const t = (seekBar.value / 1000) * video.duration;
+        video.currentTime = t;
+        timeDisplay.textContent = `${formatTime(t)}/${formatTime(video.duration)}`;
+      }
+      touchUI();
+    });
+
+    seekBar.addEventListener("change", () => {
+      scrubbing = false;
+      touchUI();
+    });
+
+    btnMute.addEventListener("click", () => {
+      video.muted = !video.muted;
+      btnMute.textContent = video.muted || video.volume === 0 ? "🔇" : "🔊";
+      touchUI();
+    });
+
+    volBar.addEventListener("input", () => {
+      video.volume = parseFloat(volBar.value);
+      video.muted = video.volume === 0;
+      btnMute.textContent = video.muted ? "🔇" : "🔊";
+      touchUI();
+    });
+
+    btnFontPopup.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setPopup(popupOpen === "font" ? null : "font");
+    });
+
+    btnPresetPopup.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setPopup(popupOpen === "preset" ? null : "preset");
+    });
+
+    document.getElementById("btn-fullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        playerContainer.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+      touchUI();
+    });
+
+    playerContainer.addEventListener("mousemove", touchUI);
+    playerContainer.addEventListener("touchstart", touchUI, { passive: true });
+    playerContainer.addEventListener("click", (e) => {
+      if (popupOpen && !e.target.closest(".popup")) {
+        setPopup(null);
+      }
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener("keydown", (e) => {
+      if (!setupOverlay.classList.contains("hidden") || !langOverlay.classList.contains("hidden")) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        btnPlay.click();
+      } else if (e.code === "ArrowRight") {
+        video.currentTime = Math.min(video.duration || 0, video.currentTime + SEEK_STEP_SEC);
+        touchUI();
+      } else if (e.code === "ArrowLeft") {
+        video.currentTime = Math.max(0, video.currentTime - SEEK_STEP_SEC);
+        touchUI();
+      } else if (e.code === "ArrowUp") {
+        video.volume = Math.min(1, video.volume + VOL_STEP);
+        volBar.value = video.volume;
+        video.muted = false;
+        btnMute.textContent = "🔊";
+        touchUI();
+      } else if (e.code === "ArrowDown") {
+        video.volume = Math.max(0, video.volume - VOL_STEP);
+        volBar.value = video.volume;
+        touchUI();
+      } else if (e.key === "o" || e.key === "O") {
+        document.getElementById("btn-open-new").click();
+      } else if (e.key === "F11") {
+        e.preventDefault();
+        document.getElementById("btn-fullscreen").click();
+      }
+    });
+  </script>
+</body>
+</html>
