@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#00d4ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Peak's ASCII Player Pro</title>
   <style>
     :root {
@@ -17,7 +19,7 @@
       --accent: #00d4ff;
       --accent-dark: #081018;
       --accent-bg: #0f2936;
-      --danger: #d22d37;
+      --danger: #ff2a4b;
     }
 
     * {
@@ -55,7 +57,7 @@
 
     .modal {
       width: 100%;
-      max-width: 540px;
+      max-width: 550px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -138,14 +140,14 @@
 
     .preset-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 14px;
     }
 
-    @media (max-width: 440px) {
+    @media (max-width: 520px) {
       .preset-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
       }
     }
 
@@ -154,7 +156,7 @@
       color: var(--text);
       border: 1px solid transparent;
       border-radius: 6px;
-      padding: 8px 6px;
+      padding: 7px 5px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -176,8 +178,8 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
     }
 
     .card-row {
@@ -212,6 +214,45 @@
       height: 6px;
     }
 
+    .yt-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .yt-input {
+      flex: 1;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 12px;
+      height: 40px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .yt-input:focus {
+      border-color: var(--accent);
+    }
+
+    .yt-btn {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 16px;
+      height: 40px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .yt-btn:hover {
+      opacity: 0.92;
+    }
+
     .primary-btn {
       width: 100%;
       padding: 12px 16px;
@@ -237,7 +278,7 @@
       margin-top: 10px;
       font-size: 11px;
       color: var(--muted);
-      line-height: 1.4;
+      line-height: 1.45;
       text-align: center;
     }
 
@@ -268,6 +309,58 @@
       pointer-events: none;
     }
 
+    /* YouTube Embed + Simulated CRT/Preset Overlay */
+    #yt-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1280px;
+      max-height: calc(100% - 96px);
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+      border-radius: 6px;
+    }
+
+    #yt-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      transition: filter 0.2s ease;
+    }
+
+    #yt-crt-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.26) 0px,
+          rgba(0, 0, 0, 0.26) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      mix-blend-mode: multiply;
+    }
+
+    .yt-banner {
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 19, 26, 0.88);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 22;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
     /* Top Bar */
     .top-bar {
       position: absolute;
@@ -275,14 +368,14 @@
       left: 0;
       right: 0;
       height: 36px;
-      background: rgba(20, 22, 30, 0.88);
+      background: rgba(20, 22, 30, 0.9);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 12px;
       font-size: 12px;
       color: #d7dceb;
-      z-index: 20;
+      z-index: 25;
       transition: opacity 0.2s;
       gap: 10px;
     }
@@ -324,17 +417,17 @@
       left: 0;
       right: 0;
       min-height: 58px;
-      background: rgba(14, 16, 23, 0.9);
+      background: rgba(14, 16, 23, 0.92);
       display: flex;
       align-items: center;
       gap: 10px;
       padding: 8px 12px;
-      z-index: 20;
+      z-index: 25;
       transition: opacity 0.2s;
       flex-wrap: wrap;
     }
 
-    .hud.hidden-ui, .top-bar.hidden-ui {
+    .hud.hidden-ui, .top-bar.hidden-ui, .yt-banner.hidden-ui {
       opacity: 0;
       pointer-events: none;
     }
@@ -407,7 +500,7 @@
       border: 1px solid #414a62;
       border-radius: 8px;
       padding: 10px 12px;
-      z-index: 30;
+      z-index: 35;
       box-shadow: 0 10px 30px rgba(0,0,0,0.6);
     }
 
@@ -508,13 +601,19 @@
           <input type="range" id="setup-font-slider" min="1" max="50" value="7" />
         </div>
 
+        <div id="yt-lbl" class="section-label">Incolla Link YouTube (Simulazione Embed + CRT)</div>
+        <div class="yt-row">
+          <input type="text" id="yt-url-input" class="yt-input" placeholder="https://youtu.be/... o watch?v=..." />
+          <button id="btn-start-yt" class="yt-btn">▶ Avvia Link</button>
+        </div>
+
         <button id="btn-choose-file" class="primary-btn">
           <span>📁</span>
-          <span id="local-btn-text">Scegli Video dal Dispositivo</span>
+          <span id="local-btn-text">Oppure Scegli Video dal Dispositivo</span>
         </button>
 
         <div id="setup-note" class="note">
-          Tutto viene elaborato localmente sul tuo dispositivo, senza caricare file online.
+          Video locali: vero ASCII su Canvas. Link YouTube: embed ufficiale con filtri preset e scanline CRT.
         </div>
       </div>
     </div>
@@ -524,6 +623,15 @@
   <div id="player-container">
     <video id="source-video" playsinline webkit-playsinline loop></video>
     <canvas id="ascii-canvas"></canvas>
+
+    <div id="yt-stage" class="hidden">
+      <iframe id="yt-iframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <div id="yt-crt-overlay"></div>
+    </div>
+
+    <div id="yt-banner" class="yt-banner hidden">
+      YouTube Embed + Preset CSS/CRT (vero ASCII disponibile su video locali)
+    </div>
 
     <!-- Top Bar -->
     <div id="top-bar" class="top-bar hidden">
@@ -538,12 +646,12 @@
     <div id="hud" class="hud hidden">
       <button id="btn-play" class="hud-btn" title="Play/Pausa">▶</button>
 
-      <div class="seek-wrap">
+      <div id="seek-wrap" class="seek-wrap">
         <input type="range" id="seek-bar" min="0" max="1000" value="0" />
         <span id="time-display" class="time-text">00:00/00:00</span>
       </div>
 
-      <div class="vol-wrap">
+      <div id="vol-wrap" class="vol-wrap">
         <button id="btn-mute" class="hud-btn" title="Mute">🔊</button>
         <input type="range" id="vol-bar" min="0" max="1" step="0.01" value="1" />
       </div>
@@ -575,9 +683,14 @@
         font_lbl: "Dimensione Font (1 = Video Originale)",
         orig_badge: "1 (Originale)",
         orig_popup: "1 px (Video Originale)",
-        local_btn: "Scegli Video dal Dispositivo",
+        yt_lbl: "Incolla Link YouTube (Simulazione Embed + CRT)",
+        yt_btn: "▶ Avvia Link",
+        yt_placeholder: "https://youtu.be/... o watch?v=...",
+        yt_invalid: "Inserisci un link YouTube valido (watch, youtu.be o shorts).",
+        yt_banner: "YouTube Embed + Preset CSS/CRT (vero ASCII disponibile su video locali)",
+        local_btn: "Oppure Scegli Video dal Dispositivo",
         source_btn: "Sorgente",
-        note: "Elaborazione 100% locale nel browser. Funziona su Android, iPhone, Tablet e PC.",
+        note: "Video locali: vero ASCII su Canvas. Link YouTube: embed ufficiale con filtri preset e scanline CRT.",
         presets: {
           "Originale": "Originale",
           "Matrix": "Matrix",
@@ -596,9 +709,14 @@
         font_lbl: "Font Size (1 = Original Video)",
         orig_badge: "1 (Original)",
         orig_popup: "1 px (Original Video)",
-        local_btn: "Choose Video from Device",
+        yt_lbl: "Paste YouTube Link (Embed + CRT Simulation)",
+        yt_btn: "▶ Start Link",
+        yt_placeholder: "https://youtu.be/... or watch?v=...",
+        yt_invalid: "Please enter a valid YouTube URL (watch, youtu.be, or shorts).",
+        yt_banner: "YouTube Embed + CSS/CRT Preset (true ASCII available on local videos)",
+        local_btn: "Or Choose Video from Device",
         source_btn: "Source",
-        note: "100% local processing in your browser. Works on Android, iPhone, Tablet & PC.",
+        note: "Local videos: true ASCII on Canvas. YouTube links: official embed with preset filters & CRT scanlines.",
         presets: {
           "Originale": "Original",
           "Matrix": "Matrix",
@@ -617,47 +735,56 @@
       "Originale": {
         font: '"Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace',
         chars: " `.-':_,^=;><+!rc*/z?sLTv)J7(|Fi{C}fI31tlu[neoZ5Yxjya]2ESwqkP6h9d4VpOGbUAKXHm8RD#$Bg0MNWQ%&@·∙░▒▓┼╋╬╫╪■□▪▫▲▼◄►◆◇○●◎◉█",
-        mode: "normal"
+        mode: "normal",
+        cssFilter: "none"
       },
       "Matrix": {
         font: 'Consolas, "Lucida Console", "Courier New", monospace',
         chars: " .,:;i1tfLCG08@ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ012345789Z",
-        mode: "matrix"
+        mode: "matrix",
+        cssFilter: "grayscale(1) contrast(1.55) brightness(0.95) drop-shadow(0 0 6px rgba(0,255,90,0.35)) hue-rotate(85deg) saturate(4)"
       },
       "Boost Neon": {
         font: '"Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace',
         chars: " .:-=+*#%@░▒▓█◆◇○●◎◉✦★",
-        mode: "neon"
+        mode: "neon",
+        cssFilter: "saturate(2.2) contrast(1.3)"
       },
       "Alto Contrasto": {
         font: 'Impact, "Arial Black", Consolas, monospace',
         chars: "  ..::--==++**##%%@@██",
-        mode: "contrast"
+        mode: "contrast",
+        cssFilter: "contrast(1.9) brightness(1.05)"
       },
       "Bianco e Nero": {
         font: '"Courier New", Consolas, "DejaVu Sans Mono", monospace',
         chars: " `.-':_,^=;><+!rc*/z?sLTv)J7(|Fi{C}fI31tlu[neoZ5Yxjya]2ESwqkP6h9d4VpOGbUAKXHm8RD#$Bg0MNWQ%&@█",
-        mode: "bw"
+        mode: "bw",
+        cssFilter: "grayscale(1) contrast(1.2)"
       },
       "Game Boy": {
         font: 'Consolas, "Courier New", "DejaVu Sans Mono", monospace',
         chars: " .:-=+*#%@░▒▓█",
-        mode: "gameboy"
+        mode: "gameboy",
+        cssFilter: "grayscale(1) sepia(1) hue-rotate(48deg) saturate(2.4) contrast(1.35)"
       },
       "Ambra Retro": {
         font: 'Consolas, "Courier New", "DejaVu Sans Mono", monospace',
         chars: " `.-':_,^=;><+!rc*/z?sLTv)J7(|Fi{C}fI31tlu[neoZ5Yxjya]2ESwqkP6h9d4VpOGbUAKXHm8RD#$Bg0MNWQ%&@█",
-        mode: "amber"
+        mode: "amber",
+        cssFilter: "grayscale(1) sepia(1) hue-rotate(-12deg) saturate(3.2) contrast(1.25)"
       },
       "Cyberpunk": {
         font: '"Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace',
         chars: " .:-=+*#%@░▒▓█◆◇○●◎◉✦★",
-        mode: "cyberpunk"
+        mode: "cyberpunk",
+        cssFilter: "hue-rotate(245deg) saturate(2.1) contrast(1.2)"
       },
       "Terminale Blu": {
         font: 'Consolas, "Lucida Console", "Courier New", monospace',
         chars: " .,:;i1tfLCG08@░▒▓█",
-        mode: "blueprint"
+        mode: "blueprint",
+        cssFilter: "grayscale(1) sepia(1) hue-rotate(175deg) saturate(3.2) contrast(1.25)"
       }
     };
     const PRESET_NAMES = Object.keys(PRESETS);
@@ -666,6 +793,7 @@
     let lang = "it";
     let curPreset = "Originale";
     let curFont = DEFAULT_FONT_SIZE;
+    let sourceMode = "local"; // "local" | "youtube"
     let videoUrl = null;
     let videoTitle = "";
     let popupOpen = null;
@@ -673,10 +801,7 @@
     let lastInteract = performance.now();
     let rafId = null;
 
-    // Glyph cache
     const glyphCache = new Map();
-
-    // Offscreen sampling canvas
     const sampleCanvas = document.createElement("canvas");
     const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
 
@@ -687,12 +812,18 @@
     const video = document.getElementById("source-video");
     const canvas = document.getElementById("ascii-canvas");
     const ctx = canvas.getContext("2d");
+    const ytStage = document.getElementById("yt-stage");
+    const ytIframe = document.getElementById("yt-iframe");
+    const ytCrtOverlay = document.getElementById("yt-crt-overlay");
+    const ytBanner = document.getElementById("yt-banner");
     const playerContainer = document.getElementById("player-container");
 
     const topBar = document.getElementById("top-bar");
     const topTitle = document.getElementById("top-title");
     const hud = document.getElementById("hud");
     const btnPlay = document.getElementById("btn-play");
+    const seekWrap = document.getElementById("seek-wrap");
+    const volWrap = document.getElementById("vol-wrap");
     const seekBar = document.getElementById("seek-bar");
     const timeDisplay = document.getElementById("time-display");
     const btnMute = document.getElementById("btn-mute");
@@ -710,6 +841,9 @@
     const fontLbl = document.getElementById("font-lbl");
     const setupFontBadge = document.getElementById("setup-font-badge");
     const setupFontSlider = document.getElementById("setup-font-slider");
+    const ytLbl = document.getElementById("yt-lbl");
+    const ytUrlInput = document.getElementById("yt-url-input");
+    const btnStartYt = document.getElementById("btn-start-yt");
     const localBtnText = document.getElementById("local-btn-text");
     const setupNote = document.getElementById("setup-note");
     const lblSource = document.getElementById("lbl-source");
@@ -723,14 +857,47 @@
       return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
     }
 
+    function extractYouTubeId(url) {
+      try {
+        const u = new URL(url.trim());
+        if (u.hostname.includes("youtu.be")) {
+          return u.pathname.replace("/", "").split("/")[0] || null;
+        }
+        if (u.hostname.includes("youtube.com")) {
+          if (u.searchParams.get("v")) return u.searchParams.get("v");
+          const parts = u.pathname.split("/").filter(Boolean);
+          const idx = parts.findIndex((p) => p === "embed" || p === "shorts" || p === "live");
+          if (idx !== -1 && parts[idx + 1]) return parts[idx + 1];
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function applyYouTubeSimulationStyles() {
+      const preset = PRESETS[curPreset];
+      ytIframe.style.filter = preset.cssFilter || "none";
+      const crtStrength = curFont === 1 ? 0.08 : Math.min(0.65, 0.14 + (curFont / 50) * 0.45);
+      ytCrtOverlay.style.background = `repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, ${crtStrength.toFixed(2)}) 0px,
+        rgba(0, 0, 0, ${crtStrength.toFixed(2)}) 1px,
+        transparent 1px,
+        transparent ${Math.max(2, Math.round(curFont / 4) + 2)}px
+      )`;
+    }
+
     function applyLang() {
       const tr = LANGS[lang];
       setupTitle.textContent = tr.setup_title;
       presetLbl.textContent = tr.preset_lbl;
       fontLbl.textContent = tr.font_lbl;
+      ytLbl.textContent = tr.yt_lbl;
+      btnStartYt.textContent = tr.yt_btn;
+      ytUrlInput.placeholder = tr.yt_placeholder;
       localBtnText.textContent = tr.local_btn;
       lblSource.textContent = tr.source_btn;
       setupNote.textContent = tr.note;
+      ytBanner.textContent = tr.yt_banner;
       updateFontUI();
       renderSetupPresets();
       renderPopupPresets();
@@ -749,6 +916,7 @@
           renderSetupPresets();
           renderPopupPresets();
           updatePresetBtnText();
+          applyYouTubeSimulationStyles();
         });
         setupPresets.appendChild(b);
       });
@@ -766,6 +934,7 @@
           renderSetupPresets();
           renderPopupPresets();
           updatePresetBtnText();
+          applyYouTubeSimulationStyles();
           setPopup(null);
         });
         popupPreset.appendChild(b);
@@ -785,6 +954,7 @@
       setupFontBadge.textContent = curFont === 1 ? tr.orig_badge : `${curFont} px`;
       popupFontTitle.textContent = curFont === 1 ? tr.orig_popup : `Font: ${curFont} px`;
       btnFontPopup.textContent = curFont === 1 ? "ORIG" : `Aa ${curFont}`;
+      applyYouTubeSimulationStyles();
     }
 
     function setPopup(which) {
@@ -800,9 +970,9 @@
       lastInteract = performance.now();
       topBar.classList.remove("hidden-ui");
       hud.classList.remove("hidden-ui");
+      if (sourceMode === "youtube") ytBanner.classList.remove("hidden-ui");
     }
 
-    // Build sorted glyph brightness table (mirrors Python crea_maschere)
     function getGlyphData(size, presetName) {
       const key = `${size}_${presetName}`;
       if (glyphCache.has(key)) return glyphCache.get(key);
@@ -829,19 +999,12 @@
         tctx.fillText(c, 0, 0);
         const img = tctx.getImageData(0, 0, cw, ch).data;
         let sum = 0;
-        for (let i = 0; i < img.length; i += 4) {
-          sum += img[i];
-        }
+        for (let i = 0; i < img.length; i += 4) sum += img[i];
         list.push({ char: c, mean: sum / (cw * ch) });
       }
 
       list.sort((a, b) => a.mean - b.mean);
-      const data = {
-        chars: list.map((x) => x.char),
-        cw,
-        ch,
-        fontStr: `bold ${fSize}px ${cfg.font}`
-      };
+      const data = { chars: list.map((x) => x.char), cw, ch, fontStr: `bold ${fSize}px ${cfg.font}` };
       glyphCache.set(key, data);
       return data;
     }
@@ -853,13 +1016,10 @@
       }
       if (mode === "neon") {
         const mean = (r + g + b) / 3;
-        const sr = mean + (r - mean) * 1.85;
-        const sg = mean + (g - mean) * 1.85;
-        const sb = mean + (b - mean) * 1.85;
         return [
-          Math.max(0, Math.min(255, (sr - 128) * 1.25 + 128)),
-          Math.max(0, Math.min(255, (sg - 128) * 1.25 + 128)),
-          Math.max(0, Math.min(255, (sb - 128) * 1.25 + 128))
+          Math.max(0, Math.min(255, (mean + (r - mean) * 1.85 - 128) * 1.25 + 128)),
+          Math.max(0, Math.min(255, (mean + (g - mean) * 1.85 - 128) * 1.25 + 128)),
+          Math.max(0, Math.min(255, (mean + (b - mean) * 1.85 - 128) * 1.25 + 128))
         ];
       }
       if (mode === "contrast") {
@@ -898,7 +1058,8 @@
     function renderLoop() {
       rafId = requestAnimationFrame(renderLoop);
 
-      // Auto-hide HUD
+      if (sourceMode !== "local") return;
+
       if (!video.paused && !scrubbing && !popupOpen && performance.now() - lastInteract > HUD_HIDE_DELAY) {
         topBar.classList.add("hidden-ui");
         hud.classList.add("hidden-ui");
@@ -982,7 +1143,6 @@
         }
       }
 
-      // Update timeline UI
       if (!scrubbing && video.duration) {
         seekBar.value = Math.floor((video.currentTime / video.duration) * 1000);
         timeDisplay.textContent = `${formatTime(video.currentTime)}/${formatTime(video.duration)}`;
@@ -991,6 +1151,15 @@
 
     function loadVideoFile(file) {
       if (!file) return;
+      sourceMode = "local";
+      ytIframe.src = "";
+      ytStage.classList.add("hidden");
+      ytBanner.classList.add("hidden");
+      canvas.classList.remove("hidden");
+      seekWrap.classList.remove("hidden");
+      volWrap.classList.remove("hidden");
+      btnPlay.classList.remove("hidden");
+
       if (videoUrl) URL.revokeObjectURL(videoUrl);
       videoUrl = URL.createObjectURL(file);
       videoTitle = file.name;
@@ -1007,6 +1176,32 @@
       touchUI();
 
       if (!rafId) renderLoop();
+    }
+
+    function loadYouTubeEmbed(rawUrl) {
+      const id = extractYouTubeId(rawUrl);
+      if (!id) {
+        alert(LANGS[lang].yt_invalid);
+        return;
+      }
+      sourceMode = "youtube";
+      video.pause();
+      canvas.classList.add("hidden");
+      seekWrap.classList.add("hidden");
+      volWrap.classList.add("hidden");
+      btnPlay.classList.add("hidden");
+
+      videoTitle = `YouTube • ${id}`;
+      topTitle.textContent = videoTitle;
+      ytIframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+      applyYouTubeSimulationStyles();
+
+      ytStage.classList.remove("hidden");
+      ytBanner.classList.remove("hidden");
+      setupOverlay.classList.add("hidden");
+      topBar.classList.remove("hidden");
+      hud.classList.remove("hidden");
+      touchUI();
     }
 
     // Event Listeners
@@ -1030,6 +1225,14 @@
       touchUI();
     });
 
+    btnStartYt.addEventListener("click", () => {
+      loadYouTubeEmbed(ytUrlInput.value);
+    });
+
+    ytUrlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadYouTubeEmbed(ytUrlInput.value);
+    });
+
     document.getElementById("btn-choose-file").addEventListener("click", () => {
       fileInput.value = "";
       fileInput.click();
@@ -1043,12 +1246,11 @@
     });
 
     fileInput.addEventListener("change", (e) => {
-      if (e.target.files && e.target.files[0]) {
-        loadVideoFile(e.target.files[0]);
-      }
+      if (e.target.files && e.target.files[0]) loadVideoFile(e.target.files[0]);
     });
 
     btnPlay.addEventListener("click", () => {
+      if (sourceMode !== "local") return;
       if (video.paused) {
         video.play().catch(() => {});
         btnPlay.textContent = "⏸";
@@ -1109,14 +1311,12 @@
     playerContainer.addEventListener("mousemove", touchUI);
     playerContainer.addEventListener("touchstart", touchUI, { passive: true });
     playerContainer.addEventListener("click", (e) => {
-      if (popupOpen && !e.target.closest(".popup")) {
-        setPopup(null);
-      }
+      if (popupOpen && !e.target.closest(".popup")) setPopup(null);
     });
 
-    // Keyboard shortcuts
     window.addEventListener("keydown", (e) => {
       if (!setupOverlay.classList.contains("hidden") || !langOverlay.classList.contains("hidden")) return;
+      if (sourceMode !== "local") return;
       if (e.code === "Space") {
         e.preventDefault();
         btnPlay.click();
@@ -1146,3 +1346,9 @@
   </script>
 </body>
 </html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(base_html)
+
+print("Saved index.html successfully")
