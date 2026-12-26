@@ -274,6 +274,32 @@
       opacity: 0.92;
     }
 
+
+    .exe-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 14px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .exe-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     .note {
       margin-top: 10px;
       font-size: 11px;
@@ -612,6 +638,18 @@
           <span id="local-btn-text">Oppure Scegli Video dal Dispositivo</span>
         </button>
 
+        <a
+          id="btn-download-exe"
+          href="https://github.com/Peak1080p/Peak-s-ASCII-Player/releases/download/pc/Peak.s.ASCII.Player.Pro.exe"
+          class="exe-btn"
+          target="_blank"
+          rel="noopener"
+          download
+        >
+          <span>⬇</span>
+          <span id="exe-btn-text">Scarica versione PC (.exe)</span>
+        </a>
+
         <div id="setup-note" class="note">
           Video locali: vero ASCII su Canvas. Link YouTube: embed ufficiale con filtri preset e scanline CRT.
         </div>
@@ -637,6 +675,16 @@
     <div id="top-bar" class="top-bar hidden">
       <div id="top-title" class="top-title">Peak's ASCII Player Pro</div>
       <div class="top-actions">
+        <a
+          id="top-download-exe"
+          href="https://github.com/Peak1080p/Peak-s-ASCII-Player/releases/latest/download/Peaks_ASCII_Player_Pro.exe"
+          class="icon-btn"
+          style="text-decoration: none;"
+          target="_blank"
+          rel="noopener"
+          download
+          title="Download .exe (Windows)"
+        >⬇ .exe</a>
         <button id="btn-open-new" class="icon-btn">📂 <span id="lbl-source">Sorgente</span></button>
         <button id="btn-fullscreen" class="icon-btn">⛶</button>
       </div>
@@ -689,6 +737,7 @@
         yt_invalid: "Inserisci un link YouTube valido (watch, youtu.be o shorts).",
         yt_banner: "YouTube Embed + Preset CSS/CRT (vero ASCII disponibile su video locali)",
         local_btn: "Oppure Scegli Video dal Dispositivo",
+        exe_btn: "Scarica versione PC (.exe)",
         source_btn: "Sorgente",
         note: "Video locali: vero ASCII su Canvas. Link YouTube: embed ufficiale con filtri preset e scanline CRT.",
         presets: {
@@ -715,6 +764,7 @@
         yt_invalid: "Please enter a valid YouTube URL (watch, youtu.be, or shorts).",
         yt_banner: "YouTube Embed + CSS/CRT Preset (true ASCII available on local videos)",
         local_btn: "Or Choose Video from Device",
+        exe_btn: "Download PC Version (.exe)",
         source_btn: "Source",
         note: "Local videos: true ASCII on Canvas. YouTube links: official embed with preset filters & CRT scanlines.",
         presets: {
@@ -845,6 +895,7 @@
     const ytUrlInput = document.getElementById("yt-url-input");
     const btnStartYt = document.getElementById("btn-start-yt");
     const localBtnText = document.getElementById("local-btn-text");
+    const exeBtnText = document.getElementById("exe-btn-text");
     const setupNote = document.getElementById("setup-note");
     const lblSource = document.getElementById("lbl-source");
 
@@ -895,6 +946,7 @@
       btnStartYt.textContent = tr.yt_btn;
       ytUrlInput.placeholder = tr.yt_placeholder;
       localBtnText.textContent = tr.local_btn;
+      exeBtnText.textContent = tr.exe_btn;
       lblSource.textContent = tr.source_btn;
       setupNote.textContent = tr.note;
       ytBanner.textContent = tr.yt_banner;
@@ -1346,9 +1398,3 @@
   </script>
 </body>
 </html>
-"""
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(base_html)
-
-print("Saved index.html successfully")
